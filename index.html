@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bob the Bull — Bubble Ranch</title>
+<style>
+  :root {
+    --cab-dark: #1a1024;
+    --cab-mid: #2c1b3d;
+    --cab-light: #4a2f66;
+    --accent: #ffd23f;
+    --accent2: #ff7b54;
+    --panel: rgba(16, 8, 28, 0.88);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: radial-gradient(ellipse at 50% 30%, #3a2450 0%, #150b22 70%);
+    font-family: "Courier New", ui-monospace, Menlo, Consolas, monospace;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  /* Arcade cabinet frame */
+  #cabinet {
+    position: relative;
+    padding: 14px 18px 20px;
+    background: linear-gradient(180deg, var(--cab-light), var(--cab-mid) 30%, var(--cab-dark));
+    border-radius: 18px;
+    box-shadow: 0 0 0 4px #0c0612, 0 0 0 6px #5b3a80, 0 24px 60px rgba(0,0,0,.7), inset 0 2px 0 rgba(255,255,255,.18);
+  }
+  #cabinet::before { /* top marquee */
+    content: "BOB THE BULL ★ BUBBLE RANCH";
+    display: block;
+    text-align: center;
+    font-weight: bold;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-shadow: 0 0 10px rgba(255,210,63,.8), 0 2px 0 #7a2f00;
+    font-size: clamp(14px, 2.6vw, 22px);
+    padding: 4px 0 10px;
+  }
+  #screen {
+    position: relative;
+    width: min(96vw, calc(96vh * 4 / 3 - 40px));
+    background: #000;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 3px #0c0612, inset 0 0 40px rgba(0,0,0,.9);
+  }
+  #game { display: block; width: 100%; height: auto; image-rendering: auto; }
+  /* Overlays */
+  .overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    background: var(--panel);
+    backdrop-filter: blur(2px);
+    padding: 20px;
+    gap: 12px;
+    z-index: 5;
+  }
+  .overlay.hidden { display: none; }
+  .title-logo {
+    font-size: clamp(28px, 7vw, 60px);
+    font-weight: bold;
+    color: var(--accent);
+    letter-spacing: 4px;
+    text-shadow: 0 0 18px rgba(255,210,63,.9), 0 4px 0 #8a4a00, 0 8px 16px rgba(0,0,0,.8);
+    line-height: 1.05;
+  }
+  .title-sub {
+    font-size: clamp(12px, 2.2vw, 17px);
+    color: #ffe9b0;
+    letter-spacing: 2px;
+    text-shadow: 0 2px 4px rgba(0,0,0,.8);
+  }
+  .controls { font-size: clamp(11px, 1.9vw, 15px); color: #e8dcff; line-height: 1.7; }
+  .controls b { color: var(--accent2); }
+  .btn {
+    margin-top: 6px;
+    font-family: inherit;
+    font-size: clamp(14px, 2.6vw, 20px);
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: #2a1600;
+    background: linear-gradient(180deg, #ffe27a, #ffc92e);
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 34px;
+    cursor: pointer;
+    box-shadow: 0 0 0 2px #7a4a00, 0 5px 0 #7a4a00, 0 10px 22px rgba(0,0,0,.5);
+    transition: transform .05s;
+  }
+  .btn:active { transform: translateY(4px); box-shadow: 0 0 0 2px #7a4a00, 0 1px 0 #7a4a00; }
+  .btn.small { font-size: 13px; padding: 7px 18px; margin-top: 4px; }
+  .gameover-score { font-size: clamp(16px, 3vw, 24px); color: #fff; }
+  .gameover-score span { color: var(--accent); font-weight: bold; }
+  .newhi { color: var(--accent2); font-weight: bold; letter-spacing: 2px; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .45; } }
+  /* Touch controls */
+  #touch {
+    position: absolute; inset: 0;
+    display: none; z-index: 4; pointer-events: none;
+  }
+  #touch .tbtn {
+    position: absolute; bottom: 14px;
+    width: 64px; height: 64px; border-radius: 50%;
+    background: rgba(255,255,255,.16);
+    border: 2px solid rgba(255,255,255,.5);
+    color: #fff; font-size: 26px; font-weight: bold;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  #touch .tbtn:active { background: rgba(255,210,63,.45); }
+  #t-left  { left: 14px; }
+  #t-right { left: 92px; }
+  #t-blow  { right: 92px; border-radius: 12px; font-size: 15px; letter-spacing: 1px; }
+  #t-jump  { right: 14px; }
+  @media (pointer: coarse) { #touch { display: block; } }
+  .hint { font-size: clamp(10px, 1.6vw, 13px); color: #b9a6e6; }
+</style>
+</head>
+<body>
+<div id="cabinet">
+  <div id="screen">
+    <canvas id="game" width="800" height="600"></canvas>
+
+    <!-- TITLE SCREEN -->
+    <div id="overlay-title" class="overlay">
+      <div class="title-logo">BOB<br>THE BULL</div>
+      <div class="title-sub">☆ BUBBLE RANCH ☆</div>
+      <div class="controls">
+        <b>← →</b> / <b>A D</b> &nbsp;move &nbsp;&nbsp; <b>SPACE</b> &nbsp;jump (hold = higher)<br>
+        <b>Z / X / SHIFT</b> &nbsp;blow bubbles &nbsp;&nbsp; <b>P</b> pause &nbsp; <b>M</b> sound<br>
+        Trap the critters in bubbles, then pop them for points!
+      </div>
+      <button class="btn" id="btn-start">PRESS ENTER TO START</button>
+      <div class="hint">Pops in a chain = big bonus. Clear every critter to finish the round.</div>
+    </div>
+
+    <!-- PAUSE -->
+    <div id="overlay-pause" class="overlay hidden">
+      <div class="title-logo" style="font-size: clamp(24px,5vw,40px);">PAUSED</div>
+      <button class="btn" id="btn-resume">RESUME (P)</button>
+    </div>
+
+    <!-- GAME OVER -->
+    <div id="overlay-over" class="overlay hidden">
+      <div class="title-logo" style="font-size: clamp(24px,5vw,40px);">GAME OVER</div>
+      <div class="gameover-score">SCORE <span id="final-score">0</span></div>
+      <div class="gameover-score">BEST <span id="final-hi">0</span></div>
+      <div id="newhi-badge" class="newhi hidden">★ NEW BEST! ★</div>
+      <button class="btn" id="btn-again">PLAY AGAIN (ENTER)</button>
+    </div>
+
+    <div id="touch">
+      <div class="tbtn" id="t-left">◀</div>
+      <div class="tbtn" id="t-right">▶</div>
+      <div class="tbtn" id="t-blow">BUBBLE</div>
+      <div class="tbtn" id="t-jump">▲</div>
+    </div>
+  </div>
+</div>
+
+<script src="js/audio.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
