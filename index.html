@@ -127,6 +127,16 @@
   #t-jump  { right: 14px; }
   @media (pointer: coarse) { #touch { display: block; } }
   .hint { font-size: clamp(10px, 1.6vw, 13px); color: #b9a6e6; }
+  .source-link {
+    margin-top: 14px;
+    font-size: clamp(11px, 1.8vw, 14px);
+    color: #b9a6e6;
+    letter-spacing: 1px;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+    transition: color .15s;
+  }
+  .source-link:hover, .source-link:focus-visible { color: var(--accent); outline: none; }
 </style>
 </head>
 <body>
@@ -145,6 +155,7 @@
       </div>
       <button class="btn" id="btn-start">PRESS ENTER TO START</button>
       <div class="hint">Pops in a chain = big bonus. Clear every critter to finish the round.</div>
+      <a class="source-link" href="https://github.com/ianloic/bob-bull" target="_blank" rel="noopener">🐂 view source on github</a>
     </div>
 
     <!-- PAUSE -->
